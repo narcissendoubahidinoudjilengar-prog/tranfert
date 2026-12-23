@@ -1,0 +1,6 @@
+{
+  "name": "TchadTransfert",
+  "description": "Plateforme nationale de transfert d'argent en République du Tchad (XAF) — envoi, retrait sécurisé à code unique, KYC, gestion des 23 provinces, caisses, comptabilité, piste d'audit, création et récupération de compte confirmée.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

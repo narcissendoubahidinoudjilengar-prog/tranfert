@@ -1,0 +1,287 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Compte utilisateur / agent / responsable TchadTransfert avec rôle et méthodes de récupération confirmées.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "accountNumber": { "type": "string", "maxLength": 32, "pattern": "^TT-[A-Z0-9-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "role": { "type": "string", "enum": ["ADMIN", "FINANCE", "PROVINCIAL", "BRANCH_MANAGER", "AGENT", "CLIENT"] },
+        "status": { "type": "string", "enum": ["ACTIVE", "PENDING_VERIFICATION", "SUSPENDED"] },
+        "agencyId": { "type": "string", "maxLength": 64 },
+        "province": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "recoveryKeyHash": { "type": "string", "maxLength": 128 },
+        "pinHash": { "type": "string", "maxLength": 128 },
+        "securityQuestion": { "type": "string", "maxLength": 200 },
+        "securityAnswerHash": { "type": "string", "maxLength": 128 },
+        "recoveryVerified": { "type": "boolean" },
+        "recoveredFromUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "accountNumber", "fullName", "email", "phone", "role", "status", "agencyId", "province", "recoveryKeyHash", "pinHash", "recoveryVerified", "createdAt", "updatedAt"]
+    },
+    "AccountRecoveryIndex": {
+      "title": "AccountRecoveryIndex",
+      "description": "Index de récupération de compte par empreinte SHA-256 (email ou téléphone) permettant la confirmation d'identité.",
+      "type": "object",
+      "properties": {
+        "lookupKey": { "type": "string", "maxLength": 128 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "accountNumber": { "type": "string", "maxLength": 32 },
+        "maskedEmail": { "type": "string", "maxLength": 180 },
+        "maskedPhone": { "type": "string", "maxLength": 40 },
+        "recoveryKeyHash": { "type": "string", "maxLength": 128 },
+        "pinHash": { "type": "string", "maxLength": 128 },
+        "securityQuestion": { "type": "string", "maxLength": 200 },
+        "securityAnswerHash": { "type": "string", "maxLength": 128 },
+        "targetRole": { "type": "string", "maxLength": 32 },
+        "agencyId": { "type": "string", "maxLength": 64 },
+        "province": { "type": "string", "maxLength": 80 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["lookupKey", "ownerUid", "accountNumber", "maskedEmail", "maskedPhone", "recoveryKeyHash", "pinHash", "targetRole", "agencyId", "province", "fullName", "createdAt", "updatedAt"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Registre des super-administrateurs habilités.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "Agency": {
+      "title": "Agency",
+      "description": "Agence ou point de service rattaché à une des 23 provinces du Tchad.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 32 },
+        "name": { "type": "string", "maxLength": 120 },
+        "province": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 240 },
+        "managerName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["ACTIVE", "SUSPENDED", "PILOT"] },
+        "dailyLimit": { "type": "number" },
+        "cashBalance": { "type": "number" },
+        "alertThreshold": { "type": "number" },
+        "openingHours": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "province", "city", "status", "dailyLimit", "cashBalance", "alertThreshold", "createdAt", "updatedAt"]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "Fiche client KYC avec justificatif d'identité et niveau de risque.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "email": { "type": "string", "maxLength": 180 },
+        "idType": { "type": "string", "enum": ["CNI", "PASSEPORT", "PERMIS", "CARTE_CONSULAIRE", "ATTESTATION"] },
+        "idNumber": { "type": "string", "maxLength": 64 },
+        "idExpiry": { "type": "string", "maxLength": 20 },
+        "province": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 240 },
+        "kycStatus": { "type": "string", "enum": ["VERIFIE", "EN_ATTENTE", "ALERTE", "REJETE"] },
+        "riskLevel": { "type": "string", "enum": ["FAIBLE", "MOYEN", "ELEVE"] },
+        "agencyId": { "type": "string", "maxLength": 64 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "phone", "idType", "idNumber", "province", "city", "kycStatus", "riskLevel", "agencyId", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "Transfer": {
+      "title": "Transfer",
+      "description": "Opération de transfert national en francs CFA (XAF) avec protection anti-double paiement.",
+      "type": "object",
+      "properties": {
+        "reference": { "type": "string", "maxLength": 32 },
+        "idempotencyKey": { "type": "string", "maxLength": 64 },
+        "senderClientId": { "type": "string", "maxLength": 64 },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "senderPhone": { "type": "string", "maxLength": 32 },
+        "senderIdNumber": { "type": "string", "maxLength": 64 },
+        "receiverName": { "type": "string", "maxLength": 120 },
+        "receiverPhone": { "type": "string", "maxLength": 32 },
+        "receiverCity": { "type": "string", "maxLength": 80 },
+        "receiverProvince": { "type": "string", "maxLength": 80 },
+        "amount": { "type": "number" },
+        "fee": { "type": "number" },
+        "totalCharged": { "type": "number" },
+        "currency": { "type": "string", "enum": ["XAF"] },
+        "originAgencyId": { "type": "string", "maxLength": 64 },
+        "originProvince": { "type": "string", "maxLength": 80 },
+        "destinationAgencyId": { "type": "string", "maxLength": 64 },
+        "payoutCodeHash": { "type": "string", "maxLength": 128 },
+        "payoutCodeHint": { "type": "string", "maxLength": 16 },
+        "payoutAttempts": { "type": "number" },
+        "maxPayoutAttempts": { "type": "number" },
+        "status": { "type": "string", "enum": ["BROUILLON", "EN_ATTENTE_VALIDATION", "DISPONIBLE", "PAYE", "ANNULE", "EXPIRE", "BLOQUE", "REMBOURSE"] },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "validatedByUid": { "type": "string", "maxLength": 128 },
+        "paidByUid": { "type": "string", "maxLength": 128 },
+        "paidAgencyId": { "type": "string", "maxLength": 64 },
+        "expiresAt": { "type": "string", "maxLength": 40 },
+        "paidAt": { "type": "string", "maxLength": 40 },
+        "reason": { "type": "string", "maxLength": 300 },
+        "note": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reference", "idempotencyKey", "senderName", "senderPhone", "receiverName", "receiverPhone", "receiverCity", "receiverProvince", "amount", "fee", "totalCharged", "currency", "originAgencyId", "originProvince", "payoutCodeHash", "payoutCodeHint", "payoutAttempts", "maxPayoutAttempts", "status", "createdByUid", "expiresAt", "createdAt", "updatedAt"]
+    },
+    "CashSession": {
+      "title": "CashSession",
+      "description": "Session d'ouverture et de clôture de caisse journalière avec rapprochement et écarts.",
+      "type": "object",
+      "properties": {
+        "agencyId": { "type": "string", "maxLength": 64 },
+        "agentUid": { "type": "string", "maxLength": 128 },
+        "agentName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["OPEN", "CLOSED"] },
+        "openingBalance": { "type": "number" },
+        "expectedClosingBalance": { "type": "number" },
+        "actualClosingBalance": { "type": "number" },
+        "variance": { "type": "number" },
+        "varianceReason": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["agencyId", "agentUid", "agentName", "status", "openingBalance", "expectedClosingBalance", "createdAt", "updatedAt"]
+    },
+    "CashMovement": {
+      "title": "CashMovement",
+      "description": "Mouvement de caisse immuable (encaissement, décaissement, transfert interne, ajustement).",
+      "type": "object",
+      "properties": {
+        "agencyId": { "type": "string", "maxLength": 64 },
+        "sessionId": { "type": "string", "maxLength": 64 },
+        "type": { "type": "string", "enum": ["ENCAISSEMENT", "DECAISSEMENT", "APPROVISIONNEMENT", "TRANSFERT_INTERNE", "REMBOURSEMENT"] },
+        "amount": { "type": "number" },
+        "balanceAfter": { "type": "number" },
+        "reference": { "type": "string", "maxLength": 64 },
+        "reason": { "type": "string", "maxLength": 300 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["agencyId", "type", "amount", "balanceAfter", "reference", "reason", "createdByUid", "createdAt"]
+    },
+    "LedgerEntry": {
+      "title": "LedgerEntry",
+      "description": "Écriture comptable append-only en partie double pour les transferts et commissions.",
+      "type": "object",
+      "properties": {
+        "reference": { "type": "string", "maxLength": 64 },
+        "entryType": { "type": "string", "enum": ["EMISSION", "PAIEMENT", "ANNULATION", "REMBOURSEMENT", "COMMISSION", "APPROVISIONNEMENT"] },
+        "debitAccount": { "type": "string", "maxLength": 64 },
+        "creditAccount": { "type": "string", "maxLength": 64 },
+        "amount": { "type": "number" },
+        "feeAmount": { "type": "number" },
+        "agencyId": { "type": "string", "maxLength": 64 },
+        "agentUid": { "type": "string", "maxLength": 128 },
+        "description": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reference", "entryType", "debitAccount", "creditAccount", "amount", "feeAmount", "agencyId", "agentUid", "description", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Notification opérationnelle / SMS simulé (création, disponibilité, paiement, annulation, alerte).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "channel": { "type": "string", "enum": ["SMS", "EMAIL", "IN_APP"] },
+        "recipient": { "type": "string", "maxLength": 180 },
+        "title": { "type": "string", "maxLength": 140 },
+        "message": { "type": "string", "maxLength": 500 },
+        "transferRef": { "type": "string", "maxLength": 64 },
+        "category": { "type": "string", "enum": ["TRANSFERT", "SECURITE", "LIQUIDITE", "KYC", "COMPTE"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "channel", "recipient", "title", "message", "category", "read", "createdAt"]
+    },
+    "Incident": {
+      "title": "Incident",
+      "description": "Réclamation client, alerte fraude ou incident opérationnel.",
+      "type": "object",
+      "properties": {
+        "reference": { "type": "string", "maxLength": 32 },
+        "type": { "type": "string", "enum": ["RECLAMATION", "FRAUDE", "LIQUIDITE", "DOUBLON", "TECHNIQUE"] },
+        "severity": { "type": "string", "enum": ["FAIBLE", "MOYENNE", "CRITIQUE"] },
+        "status": { "type": "string", "enum": ["OUVERT", "EN_COURS", "RESOLU", "CLOTURE"] },
+        "transferRef": { "type": "string", "maxLength": 64 },
+        "agencyId": { "type": "string", "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 600 },
+        "resolution": { "type": "string", "maxLength": 600 },
+        "reportedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reference", "type", "severity", "status", "agencyId", "description", "reportedByUid", "createdAt", "updatedAt"]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "Paramètres nationaux de tarification, plafonds et règles de sécurité.",
+      "type": "object",
+      "properties": {
+        "minTransfer": { "type": "number" },
+        "maxTransfer": { "type": "number" },
+        "approvalThreshold": { "type": "number" },
+        "codeValidityHours": { "type": "number" },
+        "maxPayoutAttempts": { "type": "number" },
+        "agentCommissionRate": { "type": "number" },
+        "updatedByUid": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["minTransfer", "maxTransfer", "approvalThreshold", "codeValidityHours", "maxPayoutAttempts", "agentCommissionRate", "updatedByUid", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Journal d'audit strictement append-only des opérations financières et administratives.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "maxLength": 80 },
+        "entityType": { "type": "string", "maxLength": 64 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 180 },
+        "actorRole": { "type": "string", "maxLength": 32 },
+        "agencyId": { "type": "string", "maxLength": 64 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "entityType", "entityId", "actorUid", "actorEmail", "actorRole", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": { "schema": { "$ref": "#/entities/Admin" }, "description": "Super-administrateurs autorisés." },
+    "/users/{uid}": { "schema": { "$ref": "#/entities/User" }, "description": "Profils utilisateurs, agents et responsables." },
+    "/accountDirectory/{lookupKey}": { "schema": { "$ref": "#/entities/AccountRecoveryIndex" }, "description": "Index sécurisé pour la récupération d'un ancien compte par confirmation." },
+    "/agencies/{agencyId}": { "schema": { "$ref": "#/entities/Agency" }, "description": "Agences et points de service dans les 23 provinces." },
+    "/clients/{clientId}": { "schema": { "$ref": "#/entities/Client" }, "description": "Dossiers clients et KYC." },
+    "/transfers/{transferId}": { "schema": { "$ref": "#/entities/Transfer" }, "description": "Transferts nationaux en XAF." },
+    "/cashSessions/{sessionId}": { "schema": { "$ref": "#/entities/CashSession" }, "description": "Ouvertures et clôtures de caisse." },
+    "/cashMovements/{movementId}": { "schema": { "$ref": "#/entities/CashMovement" }, "description": "Mouvements de caisse append-only." },
+    "/ledgerEntries/{entryId}": { "schema": { "$ref": "#/entities/LedgerEntry" }, "description": "Journal comptable append-only." },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/Notification" }, "description": "Notifications opérationnelles et SMS." },
+    "/incidents/{incidentId}": { "schema": { "$ref": "#/entities/Incident" }, "description": "Réclamations, alertes et incidents." },
+    "/settings/{settingId}": { "schema": { "$ref": "#/entities/Settings" }, "description": "Paramètres globaux de la plateforme." },
+    "/auditLogs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Piste d'audit append-only." }
+  }
+}
